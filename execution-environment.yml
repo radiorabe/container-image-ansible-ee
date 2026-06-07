@@ -1,0 +1,32 @@
+version: 3
+
+images:
+  base_image:
+    name: ghcr.io/radiorabe/s2i-python:3.4.4@sha256:cbbcc3abdc6cecb2b646dccd3f2e2752b1fd739935932813aeb1485869fcc23d
+
+options:
+  package_manager_path: /usr/bin/microdnf
+  user: default
+
+
+additional_build_steps:
+  append_final:
+    # use system CA trust instead of certifi
+    - ENV REQUESTS_CA_BUNDLE=/etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt
+    # remove tmp dirs created during build
+    - RUN rm -rf /opt/app-root/src/.ansible/
+
+dependencies:
+  python_interpreter:
+    python_path: /usr/bin/python3.12
+  ansible_core:
+    package_pip: ansible-core==2.16.16
+  ansible_runner:
+    package_pip: ansible-runner==2.4.3
+  system:
+  - openssh-clients
+  - python3.12-pyyaml
+  - sshpass
+  galaxy:
+    collections:
+    - name: radiorabe.rabe_foreman

@@ -1,0 +1,26 @@
+name: Release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release-container:
+    uses: radiorabe/actions/.github/workflows/release-container.yaml@b37e51397726092d8462a2a9b676ea5a5e3a8deb # v0.44.1
+    with:
+      image: 'ghcr.io/radiorabe/ansible-ee'
+      name: 'ansible-ee'
+      display-name: 'Ansible Execution Environment'
+      tags: 'minimal rhel9 rabe s2i python python312 ansible'
+      context: context/
+      dockerfile: context/Containerfile
+      # disabled until cosign dockerfile verify can cope with how builder uses
+      # and ARG EE_BASE_IMAGE="ghcr.io/radiorabe/s2i-python" with quotes that
+      # breaks cosign.
+      cosign-verify: false
+      pre-script: |
+        pip install ansible-builder==3.1.1
+        ansible-builder create
